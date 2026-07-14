@@ -1,6 +1,5 @@
 name: Django CRM CI-CD Pipeline
 
-# This triggers the pipeline whenever a developer pushes to the main branch
 on:
   push:
     branches: [ main ]
@@ -9,28 +8,50 @@ jobs:
   pipeline-run:
     runs-on: ubuntu-latest
 
+    # We set environment variables here so they are accessible to our report script
+    env:
+      EC2_PUBLIC_IP: "54.210.43.82" # Replace with your actual EC2 IP when ready!
+
     steps:
-      # 1. Checkout Step: Downloads your repository code onto the runner
+      # 1. Download the repository code
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      # 2. Run Bash Validation: Ensures critical files exist before doing anything else
-      - name: Run Bash Validation
+      # 2. Set up Python environment
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # 3. Install required system packages for compiling mysqlclient
+      - name: Install System Dependencies
         run: |
-          echo "Checking if essential files are present..."
-          
-          if [ -f "manage.py" ]; then
-            echo "✔ manage.py found!"
-          else
-            echo "✘ Error: manage.py is missing!"
-            exit 1
-          fi
+          sudo apt update
+          sudo apt install -y default-libmysqlclient-dev build-essential pkg-config
 
-          if [ -f "requirements.txt" ]; then
-            echo "✔ requirements.txt found!"
-          else
-            echo "✘ Error: requirements.txt is missing!"
-            exit 1
-          fi
+      # 4. Install your Python dependencies
+      - name: Install Python Dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
 
-          echo "Bash validation successful! All core files present."
+      # 5. Run Step 1: Environment Validation Script
+      - name: Run Environment Validation
+        run: python automation/validate_env.py
+
+      # 6. Mock Deployment Step (This is where your SSH/Docker deploy commands will go)
+      - name: Deploy to AWS EC2
+        run: |
+          echo " Deploying Django CRM container to AWS EC2..."
+          # (Your future SSH/Docker run commands will live here)
+          sleep 3
+
+      # 7. Run Step 2: Health Check Script (pointing to our EC2 IP)
+      - name: Run Application Health Check
+        run: python automation/health_check.py "http://${{ env.EC2_PUBLIC_IP }}:8000"
+        # If your server isn't live on AWS yet, you can temporarily change this to "http://localhost:8000" 
+        # or add 'continue-on-error: true' so a down server doesn't block your pipeline practice.
+
+      # 8. Run Step 3: Print and Save Deployment Report
+      - name: Generate and Display Report
+        run: python automation/deployment_report.py "${{ env.EC2_PUBLIC_IP }}"
