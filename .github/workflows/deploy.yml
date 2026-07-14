@@ -1,0 +1,36 @@
+name: Django CRM CI-CD Pipeline
+
+# This triggers the pipeline whenever a developer pushes to the main branch
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  pipeline-run:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Checkout Step: Downloads your repository code onto the runner
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # 2. Run Bash Validation: Ensures critical files exist before doing anything else
+      - name: Run Bash Validation
+        run: |
+          echo "Checking if essential files are present..."
+          
+          if [ -f "manage.py" ]; then
+            echo "✔ manage.py found!"
+          else
+            echo "✘ Error: manage.py is missing!"
+            exit 1
+          fi
+
+          if [ -f "requirements.txt" ]; then
+            echo "✔ requirements.txt found!"
+          else
+            echo "✘ Error: requirements.txt is missing!"
+            exit 1
+          fi
+
+          echo "Bash validation successful! All core files present."
