@@ -28,5 +28,5 @@ COPY . /app/
 # 8. Expose the port Django runs on
 EXPOSE 8000
 
-# 9. Run migrations on startup and start the Django development server
-CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"]
+# 9. Run migrations, create an admin user if it doesn't exist, and start the server
+CMD ["sh", "-c", "python manage.py migrate --noinput && DJANGO_SUPERUSER_PASSWORD=adminpassword123 python manage.py createsuperuser --noinput --username saif --email admin@example.com || true && python manage.py runserver 0.0.0.0:8000"]
