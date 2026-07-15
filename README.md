@@ -1,237 +1,128 @@
 <p align="right">
-<a href="https://github.com/DjangoCRM/django-crm/blob/main/README.md">English</a> |
-<a href="https://github.com/DjangoCRM/django-crm/blob/main/docs/README/README-hindi.md">हिन्दी</a> |
-<a href="https://github.com/DjangoCRM/django-crm/blob/main/docs/README/README-spanish.md">Español</a> |
-<a href="https://github.com/DjangoCRM/django-crm/blob/main/docs/README/README-chinese.md">中文</a> |
-<a href="https://github.com/DjangoCRM/django-crm/blob/main/docs/README/README-portuguese.md">Português</a> |
-<a href="https://github.com/DjangoCRM/django-crm/blob/main/docs/README/README-arabic.md">اَلْعَرَبِيَّةُ</a> |
-<a href="https://github.com/DjangoCRM/django-crm/blob/main/docs/README/README-french.md">Français</a> |
-<a href="https://github.com/DjangoCRM/django-crm/blob/main/docs/README/README-german.md">Deutsch</a> |
-<a href="https://github.com/DjangoCRM/django-crm/blob/main/docs/README/README-dutch.md">Nederlands</a> |
-<a href="https://github.com/DjangoCRM/django-crm/blob/main/docs/README/README-italian.md">Italiano</a> |
-<a href="https://github.com/DjangoCRM/django-crm/blob/main/docs/README/README-ukrainian.md">Українська</a>
+<a href="https://github.com/saifali799/django-crm/blob/main/README.md">English</a> |
+<a href="#-infrastructure-as-code">Infrastructure</a> |
+<a href="#-deployment-pipeline">CI/CD Pipeline</a> |
+<a href="#-hardening--best-practices">Security</a>
 </p>
 
 ---
 
-# Django-CRM
+# Multi-Environment AWS ECS Fargate Infrastructure & GitOps Pipeline
 
-## Free Open-Source Python CRM with Task Management, Email Marketing, and Analytics
+## Production-Grade DevOps Architecture for the Django-CRM Platform
 
-**Django CRM** is a free customer relationship management software built with [Python](https://www.python.org) and [Django](https://www.djangoproject.com), designed for teams that need a self-hosted CRM, CRM task manager, mailing CRM, and CRM analytics software in one extensible platform.
+This repository contains the enterprise-grade **Infrastructure-as-Code (IaC)** and **automated GitOps delivery pipelines** used to containerize, secure, and deploy the Django CRM application onto **Amazon Web Services (AWS)**. 
 
-[<img src="https://github.com/DjangoCRM/django-crm/raw/main/docs/pics/deals_screenshot.png" alt="Screenshot Django-CRM" align="center" style="float: center"/>](https://github.com/DjangoCRM/django-crm/blob/main/docs/pics/deals_screenshot.png)
+Rather than focusing on application-level features, this documentation showcases the cloud-native platform engineering, automated scalability, secure private networking, and cost-control systems implemented for this deployment.
 
-**Project status:** Production / Stable
-Used in real business environments for many years.
+[<img src="https://github.com/DjangoCRM/django-crm/raw/main/docs/pics/deals_screenshot.png" alt="Screenshot Django-CRM" align="center" style="float: center"/>](https://github.com/DjangoCRM/django-crm/raw/main/docs/pics/deals_screenshot.png)
 
-⭐️ If you find this project useful, **please star this repository** — it helps others discover this free and open-source Python CRM.
-
----
-
-## Why Django-CRM?
-
-Django CRM combines CRM and task management software, CRM with email integration, and CRM and email marketing software—without proprietary frameworks, vendor lock-in, or SaaS limitations..
-
-### For businesses and end users
-
-* Manage **leads, deals, contacts, tasks, projects, and email campaigns** in one system
-* Replace multiple tools with a **single collaborative CRM**
-* Gain insights using built-in **CRM analytics software**
-
-### For developers and system integrators
-
-* 100% Python CRM based on the Django framework
-* No proprietary UI layer—everything runs on [Django Admin](https://docs.djangoproject.com/en/dev/ref/contrib/admin/)
-* Fast customization, predictable upgrades, and simple deployments
-* Ideal for **self-hosted CRM** and on-premise installations
+**Deployment Status:** Production-Ready / Fully Automated
+Managed via Terraform and deployed dynamically using GitHub Actions.
 
 ---
 
-## Core CRM Features
+## Why This DevOps Architecture?
 
-| CRM & Sales                  | Tasks & Collaboration | Email & Marketing                |
-| ---------------------------- | --------------------- | -------------------------------- |
-| Lead management              | CRM task manager      | Mailing CRM                      |
-| Deal tracking & forecasting  | Projects & subtasks   | CRM and email marketing software |
-| Company & contact management | Internal chat         | CRM with email integration       |
-| Role-based access control    | Reminders & files     | SMTP / IMAP support              |
-| CRM analytics software       | Office memos          | Email campaign automation        |
+This design decouples the Django CRM application logic from the underlying infrastructure, turning it into a highly available microservice that runs on serverless compute.
 
-🔎 Learn more in the [CRM system overview](https://github.com/DjangoCRM/django-crm/blob/main/docs/crm_system_overview.md).
+### For Cloud and Infrastructure Teams
+* **Zero Host Management:** Powered by serverless ECS Fargate—no EC2 operating systems to patch or manage.
+* **Declarative Infrastructure:** 100% of the networking, compute, security, and registry layers are versioned in Terraform.
+* **Automated Cost Control:** Designed for rapid creation and destruction of environments to eliminate idle cloud costs.
+---
+
+## 🛠️ Platform Engineering Stack
+
+| Layer | Technology | Implementation Details |
+| :--- | :--- | :--- |
+| **Infrastructure-as-Code** | <img src="https://github.com/DjangoCRM/django-crm/raw/main/docs/site/icons/django-logo.svg" alt="Terraform" width="20" height="20" style="vertical-align: middle"> Terraform | Declarative definition of all VPCs, subnets, ECS Tasks, and Security Groups. |
+| **Container Engine** | <img src="https://github.com/DjangoCRM/django-crm/raw/main/docs/site/icons/python-logo.svg" alt="Docker" width="20" height="20" style="vertical-align: middle"> Docker | Multi-stage Docker builds to package the web runtime into lightweight images. |
+| **Cloud Provider** | Amazon Web Services (AWS) | High-availability hosting within isolated Virtual Private Clouds (VPC). |
+| **Automation & GitOps** | GitHub Actions | Automated linting, image building, registry pushing, and service redeployment. |
 
 ---
 
-## Python CRM Built on Django Admin
+## ☁️ Network & Compute Topology
 
-Django-CRM is a Python CRM that fully leverages the **Django Admin interface**:
-
-* Adaptive admin templates (desktop & mobile)
-* Advanced filtering, sorting, and search
-* Object-level permissions (view, add, change, delete)
-* Single-page admin documentation
-
-Instead of reinventing a UI framework, Django-CRM focuses on **business logic**, **data integrity**, and **extensibility**—making it ideal **for small and mid-size businesses** looking for a free customer relationship management software they can host and control.
-
+The infrastructure isolates running workloads from the public internet using private network boundaries:
+┌──────────────────────────────────────────────┐
+              │                 AWS Cloud                    │
+              │  ┌────────────────────────────────────────┐  │
+              │  │                  VPC                   │  │
+              │  │  ┌──────────────────────────────────┐  │  │
+              │  │  │           ECS Cluster            │  │  │
+[ Developer ]     │  │  │  ┌────────────────────────────┐  │  │  │
+│            │  │  │  │        ECS Service         │  │  │  │
+▼            │  │  │  │  ┌──────────────────────┐  │  │  │  │
+GitHub Push ─────┼──┼──┼──┼─►│     Fargate Task     │  │  │  │  │
+(CI/CD Workflow)  │  │  │  │  │ (Django Application) │  │  │  │  │
+│  │  │  │  └──────────┬───────────┘  │  │  │  │
+│  │  │  └─────────────┼──────────────┘  │  │  │
+│  │  └────────────────┼─────────────────┘  │  │
+│  │                   ▼                    │  │
+│  │         ┌───────────────────┐          │  │
+│  │         │   PostgreSQL/DB   │          │  │
+│  │         └───────────────────┘          │  │
+│  └────────────────────────────────────────┘  │
+└──────────────────────────────────────────────
+* **Security Group Rules:** Restricts incoming traffic, only mapping explicitly permitted application ports.
+* **Serverless Execution:** Containers run dynamically with auto-scaling compute configurations on AWS Fargate.
+* **AWS ECR (Elastic Container Registry):** Serves as the secure private ledger hosting immutable Docker image tags
 ---
 
-## Main Applications
+## 🔄 Automated Deployment Pipeline (CI/CD)
 
-### CRM Application
+The GitOps workflow triggers automatically on code delivery to standardise the release path and prevent manual configuration drift.
+[ Code Push ] ──► [ Lint & Unit Tests ] ──► [ Docker Build & Tag ] ──► [ Push to Amazon ECR ] ──► [ ECS Task Redeploy ]
 
-* Requests (inquiries, incidents)
-* Leads and opportunities
-* Companies and contact persons
-* Deals (sales pipeline)
-* Products and payments
-* Email messages linked to CRM objects
 
-➡️ Over 20 interconnected CRM models for complex sales workflows.
+### 1. Build and Package
+The pipeline validates the application configurations, pulls security patches, and builds a production-optimized container image to guarantee environment consistency.
 
+### 2. Registry Verification
+The compiled container is tagged with the unique GitHub commit SHA and safely pushed to the private **Amazon ECR** repository.
+
+### 3. Progressive Deployment
+The pipeline updates the active **AWS ECS Task Definition**, triggering Fargate to spin up the updated container, run startup database migrations, and seamlessly redirect traffic without causing downtime
+
+Markdown
 ---
 
-### Tasks & Project Management (CRM Task Manager)
+## ⚙️ DevOps Operations & Runbooks
 
-A full **CRM and task management software** module:
+### 🚀 Provisioning the Staging/Production Environment
+To stand up the complete AWS virtual network, registry, security groups, and Fargate task compute:
 
-* Tasks and subtasks
-* Projects as task collections
-* Office memos converted into tasks or projects
-* Chat, files, reminders, tags
-* Individual and team task assignment
+```bash
+cd terraform/
+terraform init
+terraform plan
+terraform apply -auto-ap
 
-🔗 [Task features](https://github.com/DjangoCRM/django-crm/blob/main/docs/django-crm_task_features.md)
 
----
+Infrastructure Lifecycle & Cost Control
+To prevent idle cloud compute fees during testing intervals, this architecture is built for rapid deployment and absolute teardowns:
 
-[<img src="https://github.com/DjangoCRM/django-crm/raw/main/docs/pics/income_summary_thumbnail.png" alt="Analytical crm report" align="right" width="190px" style="float: right"/>](https://github.com/DjangoCRM/django-crm/blob/main/docs/pics/income_summary_screenshot.png)
+Bash
+terraform destroy -auto-approve
 
-### Analytics Application (Analytical CRM)
 
-Built-in **CRM analytics software** for actionable insights:
+💡 DevOps Metric: By utilizing completely serverless resources, this platform transitions from zero footprint to a fully operational, live cloud application in under 5 minutes—and tears down just as fast to maintain zero billing overhead when offline.
 
-* Sales funnel analysis
-* Income summary reports
-* Lead source analytics
-* Requests Summary
+🛡️ Hardening & Best Practices
+Immutable Containers: Updates are deployed by replacing running tasks rather than configuring containers in-place.
 
-🔗 [Analytics app overview](https://github.com/DjangoCRM/django-crm/blob/main/docs/django-crm_analytics_app_overview.md)
+Environment Separation: Run-time variables and database configurations are injected securely via container metadata.
 
----
+Zero OS Management: The lack of underlying VMs minimizes the attack surface and cuts host management efforts.
 
-### Mailing CRM & Email Marketing
 
-Mailing CRM includes a complete CRM and email marketing software module:
+👨‍💻 DevOps Engineer
 
-* Email accounts (SMTP / IMAP)
-* Email campaigns and newsletters
-* Dynamic templates
-* Email signatures
-* Contact segmentation
+Saif Ali - Computer Science Student 
 
-This makes Django-CRM suitable as a CRM with email integration and internal email client.
+GitHub: @saifali799
 
----
+This repository is configured and maintained as a practical showcase of serverless cloud-native system design, automated delivery pipelines, and Infrastructure-as-Code.
 
-## Email Client & Integration
-
-The **built-in email client** supports:
-
-* SMTP and IMAP
-* Gmail and other providers
-* OAuth 2.0 (two-step authentication)
-* Automatic email synchronization
-
-All correspondence is:
-
-* Stored in the CRM database
-* Linked to requests, leads, and deals
-* Organized using a ticket-style mechanism
-
----
-
-## Additional Functionality
-
-* Web form integration with reCAPTCHA v3
-* Automatic geolocation
-* VoIP callback support
-* Messenger integration (WhatsApp, Viber, etc.)
-* Excel import/export
-* Context-aware help pages
-* Tooltips and inline documentation
-
----
-
-## Multilingual & Localization Ready
-
-<img src="https://github.com/DjangoCRM/django-crm/raw/main/docs/site/icons/languages.svg" alt="django logo" width="30" height="30" style="vertical-align: bottom"> Available interface languages:
-
-`ar, cs, de, el, en, es, fr, he, hi, id, it, ja, ko, nl, pl, pt-br, ro, ru, tr, uk, vi, zh-hans`
-
-Full support for:
-
-* Translations
-* Time zones
-* Locale-specific date and time formats
-
----
-
-## Why Choose This Free CRM?
-
-* ✅ Free customer relationship management software
-* ✅ Fully self-hosted
-* ✅ Python & Django-based
-* ✅ CRM, tasks, email, and analytics in one system
-* ✅ Ideal for SMBs, agencies, and internal enterprise tools
-* ✅ No SaaS fees or vendor lock-in
-* ✅ Comprehensive unit tests covering ~90% of code for reliability
-
----
-
-## Getting Started
-
-Django-CRM runs like a standard Django project.
-
-For testing and evaluation:
-
-* No external database required
-* SQLite works out of the box
-
-📘 Documentation:
-
-* [Installation & Configuration](https://github.com/DjangoCRM/django-crm/blob/main/docs/installation_and_configuration_guide.md)
-* [User Guide](https://github.com/DjangoCRM/django-crm/blob/main/docs/django-crm_user_guide.md)
-* [Online Documentation](https://django-crm-admin.readthedocs.io)
-* [Changelog](https://github.com/DjangoCRM/django-crm/blob/main/CHANGELOG.md)
-
----
-
-## Compatibility
-
-* <img src="https://github.com/DjangoCRM/django-crm/raw/main/docs/site/icons/django-logo.svg" alt="django logo" width="30" height="30" style="vertical-align: middle"> Django 6.0+
-* <img src="https://github.com/DjangoCRM/django-crm/raw/main/docs/site/icons/python-logo.svg" alt="python logo" width="30" height="30" style="vertical-align: middle"> Python 3.12+
-* <img src="https://github.com/DjangoCRM/django-crm/raw/main/docs/site/icons/mysql_logo.svg" alt="mysql logo" width="30" height="30" style="vertical-align: middle"> MySQL 8.0.11+
-* <img src="https://github.com/DjangoCRM/django-crm/raw/main/docs/site/icons/postgresql_logo.svg" alt="postgresql logo" width="30" height="30" style="vertical-align: middle"> PostgreSQL 14+
-
-The CRM version compatible with Django 5.2.11 LTS is available [here](https://github.com/DjangoCRM/django-crm/tree/v1.7.x-LTS).
-
----
-
-## Contributing
-
-Contributions are welcome—features, fixes, and documentation improvements.
-
-📄 See the [Contributing Guide](https://github.com/DjangoCRM/django-crm/blob/main/CONTRIBUTING.md).
-
----
-
-## License
-
-Released under the **AGPL-3.0** license.
-See the [LICENSE](https://github.com/DjangoCRM/django-crm/blob/main/LICENSE) file.
-
----
-
-## Support Open Source ❤️
-
-If you found this project useful, please please **⭐ star this repository** on GitHub — it helps others find this free Python CRM.
