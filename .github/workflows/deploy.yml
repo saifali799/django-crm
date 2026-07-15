@@ -8,10 +8,6 @@ jobs:
   pipeline-run:
     runs-on: ubuntu-latest
 
-    # We set environment variables here so they are accessible to our report script
-    env:
-      EC2_PUBLIC_IP: "127.0.0.1" # Replace with your actual EC2 IP when ready!
-
     steps:
       # 1. Download the repository code
       - name: Checkout Code
@@ -23,7 +19,7 @@ jobs:
         with:
           python-version: '3.12'
 
-      # 3. Install required system packages for compiling mysqlclient
+      # 3. Install required system packages
       - name: Install System Dependencies
         run: |
           sudo apt update
@@ -35,23 +31,38 @@ jobs:
           pip install --upgrade pip
           pip install -r requirements.txt
 
-      # 5. Run Step 1: Environment Validation Script
+      # 5. Run Environment Validation Script
       - name: Run Environment Validation
         run: python automation/validate_env.py
 
-      # 6. Mock Deployment Step (This is where your SSH/Docker deploy commands will go)
-      - name: Deploy to AWS EC2
+      # ==========================================
+      # LIVE AWS ECS FARGATE DEPLOYMENT STEPS
+      # ==========================================
+
+      # 6. Configure AWS Credentials safely using GitHub Secrets
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      # 7. Log in to Amazon ECR (Elastic Container Registry)
+      - name: Log in to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      # 8. Build, Tag, and Push your live Docker container to AWS ECR
+      - name: Build, Tag, and Push Image to Amazon ECR
+        id: build-image
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          ECR_REPOSITORY: django-crm
+          IMAGE_TAG: latest
         run: |
-          echo " Deploying Django CRM container to AWS EC2..."
-          # (Your future SSH/Docker run commands will live here)
-          sleep 3
+          # Build the Docker container using your local Dockerfile
+          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
+          
+          # Push the image up to AWS ECR
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
 
-      # 7. Run Step 2: Health Check Script (pointing to our EC2 IP)
-      - name: Run Application Health Check
-        run: python automation/health_check.py "http://${{ env.EC2_PUBLIC_IP }}:8000"
-        # If your server isn't live on AWS yet, you can temporarily change this to "http://localhost:8000" 
-        # or add 'continue-on-error: true' so a down server doesn't block your pipeline practice.
-
-      # 8. Run Step 3: Print and Save Deployment Report
-      - name: Generate and Display Report
-        run: python automation/deployment_report.py "${{ env.EC2_PUBLIC_IP }}"
