@@ -28,5 +28,5 @@ COPY . /app/
 # 8. Expose the port Django runs on
 EXPOSE 8000
 
-# 9. Start the Django development server
-CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+# 9. Run migrations on startup and start the Django development server
+CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"]
