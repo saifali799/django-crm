@@ -65,4 +65,31 @@ jobs:
           
           # Push the image up to AWS ECR
           docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+          
+          # Pass the new image URL as an output to the next steps
+          echo "image=$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" >> $GITHUB_OUTPUT
+
+      # 9. Download the current active Task Definition from AWS
+      - name: Download Active Task Definition
+        run: |
+          aws ecs describe-task-definition --task-definition django-crm-task-family --query taskDefinition > task-definition.json
+
+      # 10. Update the task definition JSON with the new container image URI
+      - name: Fill in the new image ID in the Amazon ECS task definition
+        id: task-def
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: task-definition.json
+          container-name: django-crm-container
+          image: ${{ steps.build-image.outputs.image }}
+
+      # 11. Deploy the newly rendered Task Definition to AWS ECS Fargate
+      - name: Deploy Amazon ECS task definition
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.task-def.outputs.task-definition }}
+          service: django-crm-service
+          cluster: django-crm-cluster
+          wait-for-service-stability: true
+
 
