@@ -115,7 +115,7 @@ resource "aws_security_group" "ecs" {
     from_port       = 8000
     to_port         = 8000
     protocol        = "tcp"
-    security_groups = [aws_security_group.alb.id]
+    cidr_blocks     = ["0.0.0.0/0"]
   }
 
   egress {

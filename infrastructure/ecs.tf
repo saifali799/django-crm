@@ -1,0 +1,61 @@
+# 1. IAM Role for ECS Execution (Allows ECS to pull images from ECR and send logs to CloudWatch)
+resource "aws_iam_role" "ecs_execution_role" {
+  name = "django-crm-ecs-execution-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action = "sts:AssumeRole"
+        Effect = "Allow"
+        Principal = {
+          Service = "ecs-tasks.amazonaws.com"
+        }
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "ecs_execution" {
+  role       = aws_iam_role.ecs_execution_role.name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
+}
+
+# 2. ECS Task Definition
+resource "aws_ecs_task_definition" "app" {
+  family                   = "django-crm-task-family"
+  network_mode             = "awsvpc"
+  requires_compatibilities = ["FARGATE"]
+  cpu                      = "256" # Minimal CPU (Free Tier friendly)
+  memory                   = "512" # Minimal RAM (Free Tier friendly)
+  execution_role_arn       = aws_iam_role.ecs_execution_role.arn
+
+  container_definitions = jsonencode([
+    {
+      name      = "django-crm-container"
+      image     = "869719105531.dkr.ecr.us-east-1.amazonaws.com/django-crm:latest"
+      essential = true
+      portMappings = [
+        {
+          containerPort = 8000
+          hostPort      = 8000
+        }
+      ]
+    }
+  ])
+}
+
+# 3. ECS Service
+resource "aws_ecs_service" "main" {
+  name            = "django-crm-service"
+  cluster         = aws_ecs_cluster.main.id
+  task_definition = aws_ecs_task_definition.app.arn
+  desired_count   = 1
+  launch_type     = "FARGATE"
+
+  network_configuration {
+    subnets          = [aws_subnet.public_1.id, aws_subnet.public_2.id]
+    security_groups  = [aws_security_group.ecs.id]
+    assign_public_ip = true
+  }
+}
