@@ -18,18 +18,23 @@ class UserMiddleware:
         if request.user.is_authenticated:
             profile = getattr(request.user, 'profile', None)
             groups = request.user.groups.all()      
-            set_user_timezone(profile)
+            
+            # Run these only if the user has a valid profile
+            if profile is not None:
+                set_user_timezone(profile)
+                activate_stored_messages_to_user(request, profile)
+                check_user_language(profile)
+                
             set_user_groups(request, groups)
             set_user_department(request, groups)
             iem = apps.get_app_config('crm')
             iem.import_emails(request.user)
-            activate_stored_messages_to_user(request, profile)
-            check_user_language(profile)
+            
         return self.get_response(request)
 
 
 def activate_stored_messages_to_user(request: WSGIRequest, profile: UserProfile) -> None:
-    if profile.messages:
+    if profile and profile.messages:
         while profile.messages:
             msg = mark_safe(profile.messages.pop(0))    # NOQA
             level = profile.messages.pop(0)             # NOQA
@@ -38,6 +43,8 @@ def activate_stored_messages_to_user(request: WSGIRequest, profile: UserProfile)
 
 
 def check_user_language(profile: UserProfile) -> None:
+    if not profile:
+        return
     cur_language = get_language()
     if cur_language != profile.language_code:
         profile.language_code = cur_language
@@ -48,9 +55,9 @@ def set_user_department(request: WSGIRequest, groups) -> None:
     if request.headers.get('x-requested-with') != 'XMLHttpRequest':
         if any((
             request.user.is_superuser,
-            request.user.is_chief,
-            request.user.is_superoperator,  # NOQA
-            request.user.is_accountant      # NOQA
+            getattr(request.user, 'is_chief', False),
+            getattr(request.user, 'is_superoperator', False),  # NOQA
+            getattr(request.user, 'is_accountant', False)      # NOQA
         )):
             if request.GET.get('department'):
                 department_id = request.GET.get('department')
@@ -89,6 +96,8 @@ def set_user_groups(request: WSGIRequest, groups) -> None:
     
 
 def set_user_timezone(profile: UserProfile) -> None:
+    if not profile:
+        return
     utc_timezone = getattr(profile, 'utc_timezone', None)  
     if settings.USE_TZ and utc_timezone:
         if profile.activate_timezone:
