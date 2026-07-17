@@ -45,7 +45,7 @@ jobs:
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: ${{ secrets.AWS_REGION }}
+          aws-region: us-east-1 # FIXED: Hardcoded clean value instead of keeping it in secrets
 
       # 7. Log in to Amazon ECR (Elastic Container Registry)
       - name: Log in to Amazon ECR
@@ -83,11 +83,27 @@ jobs:
           container-name: django-crm-container
           image: ${{ steps.build-image.outputs.image }}
 
-      # 11. Deploy the newly rendered Task Definition to AWS ECS Fargate
+      # 10.5 SECURED: Dynamically inject secrets into your task definition before deployment
+      # This keeps your database passwords completely out of your Git repository files!
+      - name: Inject Environment Secrets into Task Definition
+        id: render-secrets
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: ${{ steps.task-def.outputs.task-definition }}
+          container-name: django-crm-container
+          environment-variables: |
+            DB_PASSWORD=${{ secrets.DB_PASSWORD }}
+            DJANGO_SECRET_KEY=${{ secrets.DJANGO_SECRET_KEY }}
+            DJANGO_SUPERUSER_USERNAME=${{ secrets.SUPERUSER_USERNAME }}
+            DJANGO_SUPERUSER_PASSWORD=${{ secrets.SUPERUSER_PASSWORD }}
+            DJANGO_SUPERUSER_EMAIL=admin@example.com
+
+      # 11. Deploy the newly rendered Task Definition with secrets to AWS ECS Fargate
       - name: Deploy Amazon ECS task definition
         uses: aws-actions/amazon-ecs-deploy-task-definition@v2
         with:
-          task-definition: ${{ steps.task-def.outputs.task-definition }}
+          # Changed to use outputs from the render-secrets step so our passwords deploy!
+          task-definition: ${{ steps.render-secrets.outputs.task-definition }}
           service: django-crm-service
           cluster: django-crm-cluster
           wait-for-service-stability: true

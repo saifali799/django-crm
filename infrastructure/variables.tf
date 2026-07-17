@@ -13,6 +13,11 @@ variable "app_name" {
 variable "db_password" {
   type        = string
   sensitive   = true
-  default     = "SuperSecurePass123!"
-  description = "Password for the PostgreSQL database"
+  description = "Password for the PostgreSQL database. Do not hard-code this value here."
+
+  # Ensures the password meets a basic strength rule before deploying
+  validation {
+    condition     = length(var.db_password) >= 8
+    error_message = "The database password must be at least 8 characters long."
+  }
 }
