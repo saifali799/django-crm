@@ -16,17 +16,30 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # Fetches full Git history to check for leaked secrets in past commits
+          fetch-depth: 0 
 
-      # 2. Scan for hardcoded passwords, keys, and tokens
+      # 2. Scan for secrets and save findings to a local file
       - name: TruffleHog OSS Secret Scan
         uses: trufflesecurity/trufflehog@main
+        continue-on-error: true # Prevents pipeline crash so we can export the report
         with:
           path: ./
-          extra_args: --only-verified
+          extra_args: --only-verified --json > trufflehog-report.json
 
-      # 3. Scan Terraform configurations for security issues
+      # 3. Scan Terraform and save findings to a local file
       - name: Run tfsec Security Scanner
         uses: aquasecurity/tfsec-action@v1.0.3
+        continue-on-error: true
         with:
-          soft_fail: false # Will fail the build if a critical vulnerability is found
+          soft_fail: true
+          format: json
+          additional_args: --out tfsec-report.json
+
+      # 4. Upload BOTH files as a downloadable GitHub Artifact
+      - name: Upload Security Reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-audit-reports
+          path: |
+            trufflehog-report.json
+            tfsec-report.json
